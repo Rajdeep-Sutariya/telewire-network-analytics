@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+.ipynb_checkpoints/
+.spyproject/
+.DS_Store
+
+# Local app database (created on first run, holds user accounts)
+data/Databases/
+# Files uploaded through the app
+data/Uploaded_Here/*
+!data/Uploaded_Here/Sample.csv
+!data/Uploaded_Here/X_test.csv
