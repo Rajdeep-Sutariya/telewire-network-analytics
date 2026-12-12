@@ -24,10 +24,10 @@ print(data.head(10))
 # getting the info about dataset
 print(data.info())
 
-#discription of dataset
+# description of dataset
 print(data.describe().T)
 
-#sahpe of data
+# shape of data
 print(data.shape)
 
 #Find the duplicates
@@ -182,7 +182,7 @@ pipelinetry = ColumnTransformer(transformers=[
 with open('data/datasets/models/pipelinetry.pkl', 'wb') as f:
     dill.dump((pipelinetry,categories), f)
     
-### Decsion tree
+### Decision tree
 with open('data/datasets/models/pipelinetry.pkl', 'rb') as f:
     pipeline,categories = dill.load(f)
 print(pipeline)
@@ -204,10 +204,10 @@ model_pipeline.fit(X_train, y_train)
 predict = model_pipeline.predict(X_test)
 
 #accuracy
-print(f"accuracy : {accuracy_score(predict,y_test)}")
+print(f"accuracy : {accuracy_score(y_test, predict)}")
 
 # recall
-print(f"recall score : {recall_score(predict,y_test)}")
+print(f"recall score : {recall_score(y_test, predict)}")
 
 print(predict)
 
