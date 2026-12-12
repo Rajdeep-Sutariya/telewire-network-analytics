@@ -1,0 +1,15 @@
+# The saved model (Models/dt_Model_pipeline.pkl) was trained with scikit-learn 1.0.2.
+# Use Python 3.9 or 3.10.
+Flask==2.2.5
+Werkzeug==2.2.3
+Flask-SQLAlchemy==3.0.5
+SQLAlchemy==2.0.23
+Flask-Admin==1.6.1
+WTForms==3.0.1
+passlib==1.7.4
+scikit-learn==1.0.2
+pandas==1.5.3
+numpy==1.23.5
+matplotlib==3.7.2
+seaborn==0.12.2
+dill==0.3.7
