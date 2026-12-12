@@ -1,43 +1,73 @@
-# Telewire-Analytics-Connetwork Data Science Project
+# Telewire Network Analytics: Flagging Unusual LTE Cell-Tower Traffic
 
-Welcome to the **Telewire-Analytics-Connetwork Data Science Project**! This repository hosts an advanced data science project focused on optimizing resources and enhancing network performance for cell tower companies. The project combines cutting-edge technologies including Python, Flask, Scikit-learn, and Tensorflow to provide valuable insights and solutions.
+**Business question:** Which LTE cells and time slots show *unusual* traffic behaviour, so a network operations team can investigate them early and reallocate capacity before customers notice?
 
-## Project Overview
+This project takes raw cell-tower KPI data, cleans it, trains a classification model that flags unusual records, and serves the results in a Flask web app. An analyst uploads a CSV and gets predictions plus charts broken down by cell and by time of day.
 
-Telewire Analytics brings together the power of data science and machine learning to tackle challenges faced by cell tower companies. The key components of this project include:
+## Key results
 
-1. **Data Preprocessing Pipeline:** A sophisticated pipeline is implemented to clean, preprocess, and transform raw data into a usable format. This ensures accurate and reliable analysis.
+| Metric (30% hold-out test set, 11,040 records) | Value |
+|---|---|
+| Accuracy | **98.0%** |
+| Precision (flagged records that really were unusual) | **97.0%** |
+| Recall (unusual records the model caught) | **95.7%** |
+| F1 score | 96.3% |
+| Baseline: always predict "usual" | 72.4% accuracy, 0% recall |
 
-2. **Data Visualization Tools:** To facilitate better understanding of the data, the project includes data visualization tools that create meaningful visualizations to aid analysis.
+Confusion matrix:
 
-3. **Advanced Machine Learning Algorithms:** Utilizing cutting-edge algorithms such as clustering, classification, and anomaly detection, the project identifies intricate patterns and anomalies within the data.
+| | Predicted usual | Predicted unusual |
+|---|---|---|
+| **Actually usual** | 7,901 | 91 |
+| **Actually unusual** | 131 | 2,917 |
 
-4. **Real-time Machine Learning Models:** Machine learning models are trained on historical data and continuously updated in real-time as new data is collected. This ensures the models' relevance and accuracy.
+In practice, out of every 100 alerts the model raises, about 97 point at a real unusual period. It misses about 4 in 100 unusual periods.
 
-5. **Real-time Data Collection Pipeline:** The project incorporates a real-time data collection pipeline, acquiring data from cell towers, processing it, and storing it in a database. This ensures consistent data availability for accurate analysis.
+> These figures come from re-running the training pipeline (`dtModel.py`, 70/30 split, `random_state=5`). Decision trees vary slightly between runs, so you may see differences in the decimals.
 
-## Project Benefits
+## What the data shows
 
-The **Telewire-Analytics-Connetwork Data Science Project** offers the following benefits to cell tower companies:
+- **Dataset:** 36,904 cell-tower records with 14 columns: time slot, cell ID, uplink/downlink PRB usage, mean and max throughput, and mean and max connected users. After removing 106 duplicate rows, **36,798 records** remain, covering **33 cells** and **96 fifteen-minute time slots**.
+- **27.7% of records are labelled unusual.** That is common enough that operations teams need a filter, not manual review.
+- **Unusual behaviour rises in the afternoon and evening.** The unusual rate sits around 26–28% from midnight to 14:00 and climbs to 28–29% between 15:00 and 23:00.
+- **Some cells need more attention than others.** Cell `2ALTE` has the highest unusual rate (30.7%) and `7VLTE` the lowest (25.2%).
+- **"Unusual" doesn't mean "busy".** Unusual periods have *lower* average uplink PRB usage (6.2 vs 8.5) and lower downlink throughput (0.48 vs 0.59) than usual ones. A simple "high load" threshold rule would miss them, which is why a model is needed.
 
-- **Resource Optimization:** By leveraging data-driven insights, companies can optimize resource allocation and utilization, leading to cost savings.
+## Approach
 
-- **Environmental Impact Reduction:** The project aids in minimizing environmental impact by optimizing operations through data analysis.
+1. **Data cleaning** (`dtModel.py`): removed duplicates, converted mistyped numeric columns, and filled missing user-count values with column means.
+2. **Exploratory analysis:** class balance, histograms, box plots for outliers, and a correlation heatmap.
+3. **Modelling:** a scikit-learn `Pipeline` with a `ColumnTransformer` (mean imputation + scaling for numeric KPIs, one-hot encoding for cell ID and time slot) feeding a Decision Tree classifier.
+4. **Delivery** (`app.py`): a Flask web app with login. Users upload a CSV and get predictions per record plus charts of unusual vs usual traffic by cell and by time (Chart.js).
 
-- **Enhanced Network Performance:** Valuable insights from the project contribute to improved network performance and reliability, ensuring high-quality service delivery.
+## Tech stack
+Python · pandas · NumPy · scikit-learn · Matplotlib · Seaborn · Flask · SQLite (SQLAlchemy) · Chart.js
 
-## Getting Started
+## Project structure
+```
+app.py               Flask web app (upload, predictions, analysis dashboard)
+dtModel.py           data cleaning, EDA and model training
+dtPrediction.py      batch prediction on the test set
+Models/              trained pipeline used by the app + user model
+data/datasets/       raw, cleaned, train and test data
+data/Uploaded_Here/  sample CSVs to try the upload feature
+templates/, static/  web front end
+```
 
-To experience the project's web application, follow these steps:
+## Run it locally
+The saved model was trained with scikit-learn 1.0.2, so use **Python 3.9 or 3.10**.
 
-1. Ensure Python is installed on your system.
-2. Open a terminal/command prompt and navigate to the project directory.
-3. Run the web application using the command: `python app.py`.
+```bash
+git clone https://github.com/Rajdeep-Sutariya/telewire-network-analytics.git
+cd telewire-network-analytics
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+Open http://127.0.0.1:5000, register an account, and upload `data/Uploaded_Here/X_test.csv` to see predictions and the analysis dashboard.
 
-**Note:** Before running the application, make sure to install the required libraries and dependencies using a package manager like `pip`.
-
-## Contribution
-
-We welcome contributions to the project! Feel free to submit issues, feature requests, or pull requests to enhance the project further.
-
-Thank you for engaging with the **Telewire-Analytics-Connetwork Data Science Project**. Your involvement drives innovation in network optimization and data-driven decision-making within the telecommunications industry.
+## Limitations and next steps
+- The time-of-day and cell differences above are descriptive. A next step is to test whether they're statistically significant.
+- Compare the Decision Tree with Random Forest and gradient boosting, and use cross-validation instead of a single split.
+- Add a cost view: what a missed unusual period costs compared with a false alarm, so the alert threshold can be set on business terms.
+- Retrain the model on a current scikit-learn version.
