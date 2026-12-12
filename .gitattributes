@@ -1,0 +1,3 @@
+# Count third-party front-end files as vendored so the repo language shows as Python
+static/** linguist-vendored
+templates/** linguist-vendored
