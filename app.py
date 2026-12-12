@@ -20,7 +20,9 @@ from sklearn.metrics import accuracy_score
 
 
 app = Flask(__name__)
-conn = 'sqlite:///'+ os.path.abspath(os.getcwd())+"/data/DataBases/test.db"
+db_dir = os.path.join(os.path.abspath(os.getcwd()), "data", "Databases")
+os.makedirs(db_dir, exist_ok=True)  # the SQLite file is created on first run
+conn = 'sqlite:///' + os.path.join(db_dir, "app.db")
 dt_model = pickle.load(open('Models/dt_Model_pipeline.pkl', 'rb'))
 connect_to_db(app,conn)
 
