@@ -1,5 +1,7 @@
 # Telewire Network Analytics: Flagging Unusual LTE Cell-Tower Traffic
 
+[![Lint](https://github.com/Rajdeep-Sutariya/lte-traffic-anomaly-detection/actions/workflows/lint.yml/badge.svg)](https://github.com/Rajdeep-Sutariya/lte-traffic-anomaly-detection/actions/workflows/lint.yml)
+
 **Business question:** Which LTE cells and time slots show *unusual* traffic behaviour, so a network operations team can investigate them early and reallocate capacity before customers notice?
 
 This project takes raw cell-tower KPI data, cleans it, trains a classification model that flags unusual records, and serves the results in a Flask web app. An analyst uploads a CSV and gets predictions plus charts broken down by cell and by time of day.
@@ -58,8 +60,8 @@ templates/, static/  web front end
 The saved model was trained with scikit-learn 1.0.2, so use **Python 3.9 or 3.10**.
 
 ```bash
-git clone https://github.com/Rajdeep-Sutariya/telewire-network-analytics.git
-cd telewire-network-analytics
+git clone https://github.com/Rajdeep-Sutariya/lte-traffic-anomaly-detection.git
+cd lte-traffic-anomaly-detection
 python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
