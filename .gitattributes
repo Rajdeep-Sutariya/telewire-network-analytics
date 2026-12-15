@@ -1,3 +1,26 @@
-# Count third-party front-end files as vendored so the repo language shows as Python
+# Language detection: count only your own Python/SQL/notebooks.
+
+# Third-party front-end files (Bootstrap, jQuery, Plotly, themes)
 static/** linguist-vendored
-templates/** linguist-vendored
+**/*.min.js linguist-vendored
+**/*.min.css linguist-vendored
+
+# Flask/Jinja templates: keep them out of the language bar
+templates/** linguist-detectable=false
+
+# Generated output and data
+reports/** linguist-generated
+data/** linguist-generated
+*.csv linguist-generated
+*.gz binary
+
+# SQL is not counted in the language bar by default; this makes it show
+*.sql linguist-language=SQL linguist-detectable=true
+
+# Binary artifacts should never be diffed
+*.pkl binary
+*.joblib binary
+*.db binary
+
+*.png binary
+*.jpg binary
